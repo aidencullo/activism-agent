@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Activism Agent</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Activism Agent</h1>
+            <p class="subtitle">Deploy an AI agent to take real action for your cause</p>
+        </header>
+
+        <div id="setup-panel" class="panel">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="api-key">Claude API Key</label>
+                    <input type="password" id="api-key" placeholder="sk-ant-...">
+                    <small>Stored in your browser only. Never sent to our servers.</small>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="cause-input">What cause should your agent fight for?</label>
+                <textarea id="cause-input" rows="3" placeholder="e.g. Fight for affordable housing in Austin, TX. Rents have doubled in 5 years and families are being displaced from their neighborhoods."></textarea>
+            </div>
+
+            <div class="form-row three-col">
+                <div class="form-group">
+                    <label for="user-name">Your Name</label>
+                    <input type="text" id="user-name" placeholder="Jane Doe">
+                </div>
+                <div class="form-group">
+                    <label for="user-email">Your Email</label>
+                    <input type="email" id="user-email" placeholder="jane@example.com">
+                </div>
+                <div class="form-group">
+                    <label for="zip-code">Zip Code</label>
+                    <input type="text" id="zip-code" placeholder="78701" maxlength="5">
+                </div>
+            </div>
+
+            <div class="missions-select">
+                <label>Agent missions:</label>
+                <div class="checkbox-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" value="research" checked>
+                        <span class="check-icon"></span>
+                        Research the issue
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" value="representatives" checked>
+                        <span class="check-icon"></span>
+                        Find representatives
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" value="email" checked>
+                        <span class="check-icon"></span>
+                        Email representatives
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" value="social" checked>
+                        <span class="check-icon"></span>
+                        Social media campaign
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" value="petition" checked>
+                        <span class="check-icon"></span>
+                        Create a petition
+                    </label>
+                </div>
+            </div>
+
+            <button id="deploy-btn" onclick="deployAgent()">Deploy Agent</button>
+        </div>
+
+        <div id="agent-workspace" class="hidden">
+            <div class="agent-header">
+                <div class="agent-status">
+                    <span class="pulse"></span>
+                    <span id="status-text">Agent initializing...</span>
+                </div>
+                <button id="stop-btn" onclick="stopAgent()">Stop</button>
+            </div>
+
+            <div id="mission-tracker">
+                <!-- rendered by JS -->
+            </div>
+
+            <div id="agent-output">
+                <!-- output cards rendered here -->
+            </div>
+
+            <button id="restart-btn" class="hidden" onclick="restart()">New Mission</button>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

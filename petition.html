@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petition</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0a0a0a;
+            color: #e5e5e5;
+            min-height: 100vh;
+            line-height: 1.7;
+        }
+        .container { max-width: 640px; margin: 0 auto; padding: 2.5rem 1.5rem; }
+        .back-link {
+            display: inline-block;
+            color: #737373;
+            text-decoration: none;
+            font-size: 0.85rem;
+            margin-bottom: 1.5rem;
+        }
+        .back-link:hover { color: #a3a3a3; }
+        h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.5rem;
+        }
+        .target {
+            font-size: 0.9rem;
+            color: #f97316;
+            margin-bottom: 1.5rem;
+        }
+        .petition-body {
+            font-size: 0.95rem;
+            color: #a3a3a3;
+            margin-bottom: 1.5rem;
+            white-space: pre-wrap;
+        }
+        h2 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #d4d4d4;
+            margin-bottom: 0.75rem;
+        }
+        .demands {
+            list-style: none;
+            margin-bottom: 2rem;
+        }
+        .demands li {
+            padding: 0.4rem 0 0.4rem 1.25rem;
+            position: relative;
+            color: #a3a3a3;
+            font-size: 0.9rem;
+        }
+        .demands li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0.7rem;
+            width: 7px;
+            height: 7px;
+            background: #f97316;
+            border-radius: 50%;
+        }
+        .sign-section {
+            background: #141414;
+            border: 1px solid #262626;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .sign-section h2 { margin-bottom: 0.5rem; }
+        .sign-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+        input {
+            width: 100%;
+            padding: 0.55rem 0.75rem;
+            background: #0a0a0a;
+            border: 1px solid #333;
+            border-radius: 8px;
+            color: #e5e5e5;
+            font-size: 0.9rem;
+            font-family: inherit;
+        }
+        input:focus { outline: none; border-color: #f97316; }
+        .sign-btn {
+            width: 100%;
+            padding: 0.7rem;
+            background: #f97316;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .sign-btn:hover { background: #ea580c; }
+        .sign-count {
+            text-align: center;
+            font-size: 0.85rem;
+            color: #737373;
+            margin-top: 0.75rem;
+        }
+        .sign-count strong { color: #f97316; font-size: 1.1rem; }
+        .share-section {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .share-btn {
+            flex: 1;
+            padding: 0.55rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-align: center;
+            text-decoration: none;
+            cursor: pointer;
+            border: none;
+        }
+        .share-btn.twitter { background: #1d9bf0; color: #fff; }
+        .share-btn.copy { background: #262626; color: #e5e5e5; }
+        .share-btn:hover { opacity: 0.85; }
+        .error-msg { text-align: center; color: #737373; margin-top: 3rem; }
+        @media (max-width: 500px) { .sign-row { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/" class="back-link">&larr; Back to Activism Agent</a>
+        <div id="petition-content">
+            <p class="error-msg">Loading petition...</p>
+        </div>
+    </div>
+
+    <script>
+        function loadPetition() {
+            const params = new URLSearchParams(window.location.search);
+            const encoded = params.get('d');
+            if (!encoded) {
+                document.getElementById('petition-content').innerHTML = '<p class="error-msg">No petition data found.</p>';
+                return;
+            }
+
+            try {
+                const json = decodeURIComponent(escape(atob(encoded)));
+                const data = JSON.parse(json);
+                renderPetition(data);
+            } catch (e) {
+                document.getElementById('petition-content').innerHTML = '<p class="error-msg">Invalid petition data.</p>';
+            }
+        }
+
+        function renderPetition(data) {
+            const storageKey = `petition_sigs_${btoa(data.title).slice(0, 20)}`;
+            let signatures = JSON.parse(localStorage.getItem(storageKey) || '[]');
+
+            const demandsHtml = data.demands.map(d => `<li>${escapeHtml(d)}</li>`).join('');
+            const tweetText = `I signed: "${data.title}" - ${window.location.href}`;
+            const tweetUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(tweetText)}`;
+
+            document.title = data.title + ' - Petition';
+
+            document.getElementById('petition-content').innerHTML = `
+                <h1>${escapeHtml(data.title)}</h1>
+                <p class="target">Addressed to: ${escapeHtml(data.target)}</p>
+                <div class="petition-body">${escapeHtml(data.body)}</div>
+                <h2>Our Demands</h2>
+                <ul class="demands">${demandsHtml}</ul>
+                <div class="sign-section">
+                    <h2>Sign This Petition</h2>
+                    <div class="sign-row">
+                        <input type="text" id="sig-name" placeholder="Your name">
+                        <input type="email" id="sig-email" placeholder="Your email">
+                    </div>
+                    <button class="sign-btn" onclick="signPetition('${storageKey}')">Sign Petition</button>
+                    <div class="sign-count" id="sig-count"><strong>${signatures.length}</strong> signature${signatures.length !== 1 ? 's' : ''}</div>
+                </div>
+                <div class="share-section">
+                    <a href="${tweetUrl}" target="_blank" class="share-btn twitter">Share on X</a>
+                    <button class="share-btn copy" onclick="copyLink(this)">Copy Link</button>
+                </div>
+            `;
+        }
+
+        function signPetition(storageKey) {
+            const name = document.getElementById('sig-name').value.trim();
+            const email = document.getElementById('sig-email').value.trim();
+            if (!name) return alert('Please enter your name.');
+
+            let signatures = JSON.parse(localStorage.getItem(storageKey) || '[]');
+            signatures.push({ name, email, date: new Date().toISOString() });
+            localStorage.setItem(storageKey, JSON.stringify(signatures));
+
+            document.getElementById('sig-count').innerHTML = `<strong>${signatures.length}</strong> signature${signatures.length !== 1 ? 's' : ''}`;
+            document.getElementById('sig-name').value = '';
+            document.getElementById('sig-email').value = '';
+
+            const btn = document.querySelector('.sign-btn');
+            btn.textContent = 'Signed!';
+            btn.style.background = '#22c55e';
+            setTimeout(() => {
+                btn.textContent = 'Sign Petition';
+                btn.style.background = '#f97316';
+            }, 2000);
+        }
+
+        function copyLink(btn) {
+            navigator.clipboard.writeText(window.location.href).then(() => {
+                const orig = btn.textContent;
+                btn.textContent = 'Copied!';
+                setTimeout(() => btn.textContent = orig, 1500);
+            });
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        loadPetition();
+    </script>
+</body>
+</html>
